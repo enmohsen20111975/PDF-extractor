@@ -1,0 +1,11 @@
+======================================================================
+FAILED EXTRACTION LOG
+Generated: 2026-03-19T16:10:16.966973
+======================================================================
+
+[1] Book ID 47
+    Error: code=7: cannot find page 149 in page tree
+
+[2] Book ID 69
+    Error: code=7: cannot find page 170 in page tree
+

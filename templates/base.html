@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartEducation.sbs{% endblock %}</title>
+    {% block extra_head %}{% endblock %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f3f4f6;
+            --video-color: #dc2626;
+            --quiz-color: #7c3aed;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .nav-link.active {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .hero-section.videos {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+        }
+        
+        .hero-section.quizzes {
+            background: linear-gradient(135deg, #7c3aed, #5b21b6);
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stats-card i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stats-card .number {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .stats-card.stats-books i { color: var(--primary-color); }
+        .stats-card.stats-videos i { color: var(--video-color); }
+        .stats-card.stats-quizzes i { color: var(--quiz-color); }
+        .stats-card.stats-lessons i { color: var(--success-color); }
+        
+        .book-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-right: 4px solid var(--primary-color);
+        }
+        
+        .book-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .book-card.grade-10 { border-right-color: #10b981; }
+        .book-card.grade-11 { border-right-color: #f59e0b; }
+        .book-card.grade-12 { border-right-color: #ef4444; }
+        
+        .video-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .video-thumbnail {
+            position: relative;
+            padding-top: 56.25%;
+            background: #000;
+        }
+        
+        .video-thumbnail img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .video-thumbnail .play-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            color: white;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+        
+        .video-card:hover .play-icon {
+            opacity: 1;
+        }
+        
+        .video-duration {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        
+        .quiz-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--quiz-color);
+        }
+        
+        .quiz-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .grade-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .grade-badge.grade-10 { background: #d1fae5; color: #065f46; }
+        .grade-badge.grade-11 { background: #fef3c7; color: #92400e; }
+        .grade-badge.grade-12 { background: #fee2e2; color: #991b1b; }
+        
+        .subject-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .subject-mathematics { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .subject-physics { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .subject-chemistry { background: linear-gradient(135deg, #10b981, #047857); }
+        .subject-biology { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .subject-arabic_language { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+        .subject-english_language { background: linear-gradient(135deg, #6366f1, #4338ca); }
+        .subject-history { background: linear-gradient(135deg, #78716c, #57534e); }
+        .subject-geography { background: linear-gradient(135deg, #14b8a6, #0d9488); }
+        .subject-philosophy { background: linear-gradient(135deg, #a855f7, #7c3aed); }
+        .subject-default { background: linear-gradient(135deg, #64748b, #475569); }
+        
+        .unit-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .lesson-item {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            background: var(--light-color);
+            transition: all 0.2s ease;
+        }
+        
+        .lesson-item:hover {
+            background: #e5e7eb;
+        }
+        
+        .section-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-type {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .section-type.think_and_discuss { background: #dbeafe; color: #1e40af; }
+        .section-type.learn { background: #d1fae5; color: #065f46; }
+        .section-type.example { background: #fef3c7; color: #92400e; }
+        .section-type.exercises { background: #fee2e2; color: #991b1b; }
+        .section-type.objectives { background: #e0e7ff; color: #3730a3; }
+        .section-type.default { background: #f3f4f6; color: #4b5563; }
+        
+        .content-text {
+            white-space: pre-wrap;
+            line-height: 1.8;
+            font-size: 1.1rem;
+        }
+        
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .image-gallery img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .image-gallery img:hover {
+            transform: scale(1.05);
+        }
+        
+        .search-box {
+            background: white;
+            border-radius: 25px;
+            padding: 0.5rem 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .search-box input {
+            border: none;
+            outline: none;
+            width: 100%;
+            padding: 0.5rem;
+        }
+        
+        .breadcrumb-custom {
+            background: transparent;
+            padding: 0;
+        }
+        
+        .breadcrumb-custom .breadcrumb-item a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .trainer-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .trainer-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .trainer-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            color: white;
+        }
+        
+        .difficulty-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .difficulty-badge.easy { background: #d1fae5; color: #065f46; }
+        .difficulty-badge.medium { background: #fef3c7; color: #92400e; }
+        .difficulty-badge.hard { background: #fee2e2; color: #991b1b; }
+        
+        .quiz-type-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .quiz-type-badge.daily { background: #dbeafe; color: #1e40af; }
+        .quiz-type-badge.unit_test { background: #fef3c7; color: #92400e; }
+        .quiz-type-badge.final_model { background: #fee2e2; color: #991b1b; }
+        .quiz-type-badge.previous_year { background: #e0e7ff; color: #3730a3; }
+        
+        .question-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .option-item {
+            padding: 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .option-item:hover {
+            border-color: var(--primary-color);
+            background: #f0f7ff;
+        }
+        
+        .option-item.selected {
+            border-color: var(--primary-color);
+            background: #dbeafe;
+        }
+        
+        .option-item.correct {
+            border-color: var(--success-color);
+            background: #d1fae5;
+        }
+        
+        .option-item.incorrect {
+            border-color: var(--danger-color);
+            background: #fee2e2;
+        }
+        
+        .progress-bar-custom {
+            height: 8px;
+            border-radius: 4px;
+            background: #e5e7eb;
+            overflow: hidden;
+        }
+        
+        .progress-bar-custom .progress {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transition: width 0.3s ease;
+        }
+        
+        .footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        .quick-links {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+        
+        .quick-link {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--dark-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .quick-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            color: var(--primary-color);
+        }
+        
+        .quick-link i {
+            font-size: 1.5rem;
+        }
+        
+        .quick-link.videos i { color: var(--video-color); }
+        .quick-link.quizzes i { color: var(--quiz-color); }
+        .quick-link.books i { color: var(--primary-color); }
+        
+        .tab-content-custom {
+            padding: 1.5rem;
+            background: white;
+            border-radius: 0 0 12px 12px;
+        }
+        
+        .nav-tabs-custom {
+            border-bottom: 2px solid #e5e7eb;
+        }
+        
+        .nav-tabs-custom .nav-link {
+            border: none;
+            color: #6b7280;
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+        }
+        
+        .nav-tabs-custom .nav-link.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            background: transparent;
+        }
+        
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 2rem 0;
+            }
+            
+            .stats-card {
+                margin-bottom: 1rem;
+            }
+            
+            .quick-links {
+                flex-direction: column;
+            }
+            
+            .quick-link {
+                width: 100%;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-graduation-cap me-2"></i>
+                SmartEducation.sbs
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="/">
+                            <i class="fas fa-home me-1"></i> الرئيسية
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if 'grade' in request.endpoint|default('') %}active{% endif %}" href="#" data-bs-toggle="dropdown">
+                            <i class="fas fa-layer-group me-1"></i> الصفوف
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/grade/grade-10">الصف الأول الثانوي</a></li>
+                            <li><a class="dropdown-item" href="/grade/grade-11">الصف الثاني الثانوي</a></li>
+                            <li><a class="dropdown-item" href="/grade/grade-12">الصف الثالث الثانوي</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'videos_list' %}active{% endif %}" href="/videos">
+                            <i class="fas fa-play-circle me-1"></i> الفيديوهات
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'quizzes_list' %}active{% endif %}" href="/quizzes">
+                            <i class="fas fa-question-circle me-1"></i> الاختبارات
+                        </a>
+                    </li>
+                </ul>
+                <form class="d-flex search-box" action="/search" method="GET">
+                    <input type="text" name="q" placeholder="ابحث في المحتوى..." class="ms-2" value="{{ request.args.get('q', '') }}">
+                    <button type="submit" class="btn btn-link text-primary">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    {% block hero %}{% endblock %}
+
+    <main class="container py-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer text-center">
+        <div class="container">
+            <p class="mb-1">
+                <i class="fas fa-graduation-cap me-2"></i>
+                SmartEducation.sbs - منصة التعليم الذكية
+            </p>
+            <p class="small text-muted mb-0">
+                جميع الكتب المنهجية المصرية في مكان واحد | فيديوهات تعليمية | اختبارات تفاعلية
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

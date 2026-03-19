@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.title }} - {{ lesson.book_title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .content-text {
+        line-height: 1.8;
+        font-size: 1.1rem;
+    }
+    .content-text-arabic {
+        direction: rtl;
+        text-align: right;
+    }
+    .content-text-english {
+        direction: ltr;
+        text-align: left;
+    }
+    .content-text-french {
+        direction: ltr;
+        text-align: left;
+    }
+    .section-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        border-right: 3px solid #3b82f6;
+    }
+    .section-type {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    .section-type.objectives { background: #e0e7ff; color: #3730a3; }
+    .section-type.key_terms { background: #fef3c7; color: #92400e; }
+    .section-type.think_and_discuss { background: #dbeafe; color: #1e40af; }
+    .section-type.learn { background: #d1fae5; color: #065f46; }
+    .section-type.example { background: #fef3c7; color: #92400e; }
+    .section-type.try_to_solve { background: #fee2e2; color: #991b1b; }
+    .section-type.critical_thinking { background: #f3e8ff; color: #6b21a8; }
+    .section-type.exercises { background: #fee2e2; color: #991b1b; }
+    .section-type.check_understanding { background: #cffafe; color: #0e7490; }
+    .section-type.summary { background: #f3f4f6; color: #4b5563; }
+    .section-type.default { background: #f3f4f6; color: #4b5563; }
+</style>
+{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb breadcrumb-custom">
+        <li class="breadcrumb-item"><a href="/"><i class="fas fa-home"></i> الرئيسية</a></li>
+        <li class="breadcrumb-item"><a href="/book/{{ lesson.book_id }}">{{ lesson.book_title }}</a></li>
+        <li class="breadcrumb-item active">{{ lesson.lesson_code }} - {{ lesson.title }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="badge bg-white text-primary me-2">{{ lesson.lesson_code }}</span>
+                    {{ lesson.title }}
+                </div>
+                <span class="badge bg-light text-dark">
+                    {% if lesson.grade == 'grade-10' %}الأول الثانوي
+                    {% elif lesson.grade == 'grade-11' %}الثاني الثانوي
+                    {% elif lesson.grade == 'grade-12' %}الثالث الثانوي
+                    {% else %}{{ lesson.grade }}{% endif %}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <span class="text-muted">
+                        <i class="fas fa-book me-1"></i> {{ lesson.book_title }}
+                        <span class="mx-2">|</span>
+                        <i class="fas fa-layer-group me-1"></i> الوحدة {{ lesson.unit_number }}
+                        {% if lesson.language %}
+                        <span class="mx-2">|</span>
+                        <i class="fas fa-language me-1"></i>
+                        {% if lesson.language == 'ar' %}عربي
+                        {% elif lesson.language == 'en' %}English
+                        {% elif lesson.language == 'fr' %}Français
+                        {% else %}{{ lesson.language }}{% endif %}
+                        {% endif %}
+                    </span>
+                </div>
+                
+                {% if sections %}
+                <h5 class="mb-3">
+                    <i class="fas fa-list text-primary me-2"></i>
+                    أقسام الدرس
+                </h5>
+                
+                {% for section in sections %}
+                <div class="section-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="section-type {% if section.section_type %}{{ section.section_type }}{% else %}default{% endif %}">
+                            {% if section.section_type == 'objectives' %}الأهداف
+                            {% elif section.section_type == 'key_terms' %}المصطلحات
+                            {% elif section.section_type == 'think_and_discuss' %}فكر وناقش
+                            {% elif section.section_type == 'learn' %}تعلّم
+                            {% elif section.section_type == 'example' %}مثال
+                            {% elif section.section_type == 'try_to_solve' %}حاول حلها
+                            {% elif section.section_type == 'critical_thinking' %}التفكير الناقد
+                            {% elif section.section_type == 'exercises' %}تمارين
+                            {% elif section.section_type == 'check_understanding' %}تحقق من فهمك
+                            {% elif section.section_type == 'summary' %}الملخص
+                            {% else %}{{ section.section_type or 'محتوى' }}
+                            {% endif %}
+                        </span>
+                        <small class="text-muted">#{{ section.order_num }}</small>
+                    </div>
+                    {% if section.title %}
+                    <h6 class="mb-2">{{ section.title }}</h6>
+                    {% endif %}
+                    <div class="content-text {% if lesson.language == 'ar' %}content-text-arabic{% elif lesson.language == 'en' %}content-text-english{% elif lesson.language == 'fr' %}content-text-french{% else %}content-text-arabic{% endif %}">
+                        {{ section.content }}
+                    </div>
+                </div>
+                {% endfor %}
+                
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">لم يتم استخراج محتوى هذا الدرس</h5>
+                    <p class="text-muted small">قد يكون الدرس بصيغة صور أو لم يتم معالجته بشكل صحيح</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if examples %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-warning text-dark">
+                <i class="fas fa-lightbulb me-2"></i>
+                الأمثلة
+            </div>
+            <div class="card-body">
+                {% for example in examples %}
+                <div class="mb-3 p-3 bg-light rounded">
+                    <h6 class="mb-2">
+                        <span class="badge bg-warning text-dark me-2">مثال {{ example.example_number }}</span>
+                    </h6>
+                    <p class="mb-2"><strong>السؤال:</strong> {{ example.question }}</p>
+                    {% if example.solution %}
+                    <p class="mb-0"><strong>الحل:</strong> {{ example.solution }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-info text-white">
+                <i class="fas fa-info-circle me-2"></i>
+                معلومات الدرس
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="fas fa-hashtag text-primary me-2"></i>
+                        <strong>كود الدرس:</strong> {{ lesson.lesson_code }}
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-book text-success me-2"></i>
+                        <strong>الكتاب:</strong> {{ lesson.book_title }}
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-layer-group text-warning me-2"></i>
+                        <strong>الوحدة:</strong> {{ lesson.unit_number }}
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-file-alt text-info me-2"></i>
+                        <strong>عدد الأقسام:</strong> {{ sections|length }}
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        {% if images %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-secondary text-white">
+                <i class="fas fa-images me-2"></i>
+                صور الدرس ({{ images|length }})
+            </div>
+            <div class="card-body">
+                <div class="image-gallery">
+                    {% for image in images %}
+                    <div class="text-center">
+                        <img src="/images/{{ image.image_path }}" 
+                             alt="صفحة {{ image.page_number }}"
+                             class="img-fluid rounded"
+                             data-bs-toggle="modal" 
+                             data-bs-target="#imageModal"
+                             onclick="showImage(this.src)">
+                        <small class="text-muted d-block mt-1">صفحة {{ image.page_number }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Image Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content bg-transparent border-0">
+            <div class="modal-body p-0 text-center">
+                <img id="modalImage" src="" class="img-fluid rounded" style="max-height: 80vh;">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showImage(src) {
+    document.getElementById('modalImage').src = src;
+}
+</script>
+{% endblock %}

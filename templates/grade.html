@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}{{ grade_name }} - SmartEducation.sbs{% endblock %}
+
+{% block hero %}
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-3">
+            <i class="fas fa-graduation-cap me-3"></i>
+            {{ grade_name }}
+        </h1>
+        <p class="lead mb-0">
+            جميع المواد الدراسية لهذا الصف
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb breadcrumb-custom">
+        <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+        <li class="breadcrumb-item active">{{ grade_name }}</li>
+    </ol>
+</nav>
+
+<!-- Quick Links -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <a href="/videos/grade/{{ grade }}" class="card border-0 shadow-sm text-decoration-none text-dark">
+            <div class="card-body d-flex align-items-center">
+                <div class="me-3">
+                    <i class="fas fa-play-circle fa-3x text-danger"></i>
+                </div>
+                <div>
+                    <h5 class="mb-1">فيديوهات {{ grade_name }}</h5>
+                    <small class="text-muted">شروحات من أفضل المدرسين</small>
+                </div>
+                <i class="fas fa-arrow-left me-auto"></i>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 mb-3">
+        <a href="/quizzes/grade/{{ grade }}" class="card border-0 shadow-sm text-decoration-none text-dark">
+            <div class="card-body d-flex align-items-center">
+                <div class="me-3">
+                    <i class="fas fa-question-circle fa-3x" style="color: #7c3aed;"></i>
+                </div>
+                <div>
+                    <h5 class="mb-1">اختبارات {{ grade_name }}</h5>
+                    <small class="text-muted">اختبر معلوماتك الآن</small>
+                </div>
+                <i class="fas fa-arrow-left me-auto"></i>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Subjects Grid -->
+<h4 class="mb-4">
+    <i class="fas fa-book-open text-primary me-2"></i>
+    المواد الدراسية ({{ books|length }})
+</h4>
+
+<div class="row">
+    {% for book in books %}
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="book-card {{ grade }} h-100">
+            <div class="d-flex align-items-start">
+                <div class="subject-icon subject-{{ book.subject }} me-3">
+                    <i class="fas {{ subject_icons.get(book.subject, subject_icons.get('default')) }}"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <h5 class="mb-1">
+                        <a href="/book/{{ book.book_id }}" class="text-dark text-decoration-none">
+                            {{ subject_names.get(book.subject, book.subject) }}
+                        </a>
+                    </h5>
+                    {% if book.language and book.language != 'ar' %}
+                    <span class="badge bg-info mb-2">{{ book.language|upper }}</span>
+                    {% endif %}
+                    <p class="text-muted small mb-2">{{ book.title }}</p>
+                    <div class="d-flex gap-3 small text-muted">
+                        <span>
+                            <i class="fas fa-puzzle-piece me-1"></i>
+                            {{ book.unit_count or 0 }} وحدة
+                        </span>
+                        <span>
+                            <i class="fas fa-book-open me-1"></i>
+                            {{ book.lesson_count or 0 }} درس
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3 pt-3 border-top d-flex gap-2">
+                <a href="/book/{{ book.book_id }}" class="btn btn-primary btn-sm flex-grow-1">
+                    <i class="fas fa-book me-1"></i> المحتوى
+                </a>
+                <a href="/videos/grade/{{ grade }}" class="btn btn-outline-danger btn-sm">
+                    <i class="fas fa-video"></i>
+                </a>
+                <a href="/quizzes/grade/{{ grade }}" class="btn btn-sm" style="border-color: #7c3aed; color: #7c3aed;">
+                    <i class="fas fa-question"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if books|length == 0 %}
+<div class="text-center py-5">
+    <i class="fas fa-book fa-4x text-muted mb-3"></i>
+    <h5 class="text-muted">لا توجد كتب متاحة لهذا الصف حالياً</h5>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}{{ subject_name }} - SmartEducation.sbs{% endblock %}
+
+{% block hero %}
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-3">
+            <div class="subject-icon subject-{{ subject }} d-inline-flex me-3" style="width: 60px; height: 60px; font-size: 2rem;">
+                <i class="fas {{ subject_icons.get(subject, subject_icons.get('default')) }}"></i>
+            </div>
+            {{ subject_name }}
+        </h1>
+        <p class="lead mb-0">
+            جميع الكتب المتاحة لهذه المادة
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb breadcrumb-custom">
+        <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+        <li class="breadcrumb-item active">{{ subject_name }}</li>
+    </ol>
+</nav>
+
+<!-- Books by Grade -->
+{% for book in books %}
+<div class="book-card {{ book.grade }} mb-3">
+    <div class="d-flex align-items-start">
+        <div class="subject-icon subject-{{ subject }} me-3">
+            <i class="fas {{ subject_icons.get(subject, subject_icons.get('default')) }}"></i>
+        </div>
+        <div class="flex-grow-1">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <span class="grade-badge {{ book.grade }} mb-2">{{ grade_names.get(book.grade, book.grade) }}</span>
+                {% if book.language and book.language != 'ar' %}
+                <span class="badge bg-info mb-2">{{ book.language|upper }}</span>
+                {% endif %}
+            </div>
+            <a href="/book/{{ book.book_id }}" class="btn btn-primary btn-sm">
+                عرض الكتاب <i class="fas fa-arrow-left ms-1"></i>
+            </a>
+        </div>
+        <p class="text-muted small mb-2">{{ book.title }}</p>
+        <div class="small text-muted">
+            <span class="me-3">
+                <i class="fas fa-puzzle-piece me-1"></i>
+                {{ book.unit_count or 0 }} وحدة
+            </span>
+            <span>
+                <i class="fas fa-book-open me-1"></i>
+                {{ book.lesson_count or 0 }} درس
+            </span>
+        </div>
+    </div>
+</div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-book fa-4x text-muted mb-3"></i>
+    <p class="text-muted">لا توجد كتب متاحة لهذه المادة حالياً</p>
+</div>
+{% endfor %}
+
+<!-- Related Links -->
+<div class="mt-5 pt-4 border-top">
+    <h5 class="mb-3">روابط سريعة:</h5>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/videos/subject/{{ subject }}" class="btn btn-outline-danger">
+            <i class="fas fa-video me-1"></i> فيديوهات {{ subject_name }}
+        </a>
+        <a href="/quizzes/subject/{{ subject }}" class="btn btn-outline-primary" style="border-color: #7c3aed; color: #7c3aed;">
+            <i class="fas fa-clipboard-check me-1"></i> اختبارات {{ subject_name }}
+        </a>
+    </div>
+</div>
+{% endblock %}

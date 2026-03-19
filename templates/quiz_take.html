@@ -1,0 +1,364 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} - الاختبار{% endblock %}
+
+{% block extra_css %}
+<style>
+    .quiz-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .question-nav {
+        position: sticky;
+        top: 20px;
+        background: white;
+        border-radius: 12px;
+        padding: 1rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .question-nav-item {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 4px;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 2px solid #e5e7eb;
+        background: white;
+        font-weight: 600;
+    }
+    
+    .question-nav-item:hover {
+        border-color: var(--primary-color);
+    }
+    
+    .question-nav-item.answered {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: white;
+    }
+    
+    .question-nav-item.current {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+    
+    .timer {
+        font-size: 1.5rem;
+        font-weight: 700;
+        font-family: monospace;
+    }
+    
+    .timer.warning {
+        color: var(--warning-color);
+    }
+    
+    .timer.danger {
+        color: var(--danger-color);
+        animation: pulse 1s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quiz-container">
+    <!-- Quiz Header -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-1">{{ quiz.title }}</h4>
+                    <div class="small text-muted">
+                        <span class="me-3">
+                            <i class="fas fa-question-circle me-1"></i>
+                            {{ questions_with_options|length }} سؤال
+                        </span>
+                        <span class="me-3">
+                            <i class="fas fa-layer-group me-1"></i>
+                            {{ grade_names.get(quiz.grade, quiz.grade) }}
+                        </span>
+                        <span>
+                            <i class="fas fa-book me-1"></i>
+                            {{ subject_names.get(quiz.subject, quiz.subject) }}
+                        </span>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <div class="timer" id="timer">
+                        <i class="fas fa-clock me-1"></i>
+                        <span id="time-display">00:00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Questions -->
+        <div class="col-lg-9 mb-4">
+            <form id="quiz-form">
+                {% for item in questions_with_options %}
+                <div class="question-card" id="question-{{ loop.index }}" {% if loop.index > 1 %}style="display: none;"{% endif %}>
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="badge bg-primary fs-6">
+                            السؤال {{ loop.index }} من {{ questions_with_options|length }}
+                        </span>
+                        {% if item.question.difficulty %}
+                        <span class="difficulty-badge {{ item.question.difficulty }}">
+                            {% if item.question.difficulty == 'easy' %}سهل
+                            {% elif item.question.difficulty == 'medium' %}متوسط
+                            {% elif item.question.difficulty == 'hard' %}صعب
+                            {% endif %}
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    <h5 class="mb-4">{{ item.question.question_text }}</h5>
+                    
+                    {% if item.question.image_path %}
+                    <div class="mb-3 text-center">
+                        <img src="{{ item.question.image_path }}" alt="صورة السؤال" class="img-fluid rounded" style="max-height: 200px;">
+                    </div>
+                    {% endif %}
+                    
+                    {% set question_num = loop.index %}
+                    {% set letters = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح', 'ط', 'ي', 'ك', 'ل', 'م', 'ن', 'س', 'ع', 'ف', 'ص', 'ق', 'ر', 'ش', 'ت', 'ث', 'خ', 'ذ', 'ض', 'ظ', 'غ'] %}
+                    <div class="options-container">
+                        {% for option in item.options %}
+                        <div class="option-item" data-option-id="{{ option.option_id }}" onclick="selectOption(this, {{ question_num }}, {{ option.option_id }})">
+                            <div class="d-flex align-items-center">
+                                <span class="me-3 fw-bold">
+                                    {{ letters[loop.index0] if loop.index0 < letters|length else loop.index }}.
+                                </span>
+                                <span>{{ option.option_text }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <input type="hidden" name="question_{{ item.question.question_id }}" id="answer-{{ loop.index }}" value="">
+                </div>
+                {% endfor %}
+                
+                <!-- Navigation Buttons -->
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="button" class="btn btn-outline-secondary" id="prev-btn" onclick="prevQuestion()" disabled>
+                        <i class="fas fa-arrow-right me-1"></i> السابق
+                    </button>
+                    <div>
+                        <span class="text-muted me-3" id="progress-text">1 / {{ questions_with_options|length }}</span>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="next-btn" onclick="nextQuestion()">
+                        التالي <i class="fas fa-arrow-left ms-1"></i>
+                    </button>
+                    <button type="submit" class="btn d-none" id="submit-btn" style="background: #7c3aed; color: white;">
+                        <i class="fas fa-check me-1"></i> إنهاء الاختبار
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Question Navigator -->
+        <div class="col-lg-3">
+            <div class="question-nav">
+                <h6 class="mb-3">
+                    <i class="fas fa-th me-2"></i>انتقال سريع
+                </h6>
+                <div class="d-flex flex-wrap">
+                    {% for item in questions_with_options %}
+                    <div class="question-nav-item question-nav-question {% if loop.index == 1 %}current{% endif %}" data-question="{{ loop.index }}"
+                         onclick="goToQuestion({{ loop.index }})">
+                        {{ loop.index }}
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <hr>
+                
+                <div class="small">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="question-nav-item answered me-2" style="width: 20px; height: 20px; cursor: default;"></div>
+                        <span>تمت الإجابة</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="question-nav-item me-2" style="width: 20px; height: 20px; cursor: default;"></div>
+                        <span>لم تتم الإجابة</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Results Modal -->
+<div class="modal fade" id="resultsModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #7c3aed, #5b21b6); color: white;">
+                <h5 class="modal-title">
+                    <i class="fas fa-trophy me-2"></i>نتيجة الاختبار
+                </h5>
+            </div>
+            <div class="modal-body text-center py-4">
+                <div id="result-score" class="display-1 fw-bold mb-3" style="color: #7c3aed;">0%</div>
+                <div id="result-details" class="mb-4">
+                    <span class="text-muted">جاري التصحيح...</span>
+                </div>
+                <div id="result-message" class="alert"></div>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <a href="/quiz/{{ quiz.quiz_id }}" class="btn btn-outline-primary">
+                    <i class="fas fa-info-circle me-1"></i> تفاصيل الاختبار
+                </a>
+                <button type="button" class="btn" style="background: #7c3aed; color: white;" onclick="location.reload()">
+                    <i class="fas fa-redo me-1"></i> إعادة الاختبار
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentQuestion = 1;
+    const totalQuestions = {{ questions_with_options|length }};
+    const answers = {};
+    let startTime = Date.now();
+    
+    // Timer
+    function updateTimer() {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+        const seconds = (elapsed % 60).toString().padStart(2, '0');
+        const display = document.getElementById('time-display');
+        display.textContent = `${minutes}:${seconds}`;
+        
+        const timerEl = document.getElementById('timer');
+        if (elapsed > 300) {
+            timerEl.classList.add('danger');
+        } else if (elapsed > 180) {
+            timerEl.classList.add('warning');
+        }
+    }
+    setInterval(updateTimer, 1000);
+    
+    // Question Navigation
+    function showQuestion(num) {
+        document.querySelectorAll('.question-card').forEach((q, i) => {
+            q.style.display = (i + 1 === num) ? 'block' : 'none';
+        });
+        
+        document.querySelectorAll('.question-nav-question').forEach((item, i) => {
+            item.classList.toggle('current', i + 1 === num);
+        });
+        
+        document.getElementById('progress-text').textContent = `${num} / ${totalQuestions}`;
+        
+        document.getElementById('prev-btn').disabled = num === 1;
+        
+        if (num === totalQuestions) {
+            document.getElementById('next-btn').classList.add('d-none');
+            document.getElementById('submit-btn').classList.remove('d-none');
+        } else {
+            document.getElementById('next-btn').classList.remove('d-none');
+            document.getElementById('submit-btn').classList.add('d-none');
+        }
+        
+        currentQuestion = num;
+    }
+    
+    function nextQuestion() {
+        if (currentQuestion < totalQuestions) {
+            showQuestion(currentQuestion + 1);
+        }
+    }
+    
+    function prevQuestion() {
+        if (currentQuestion > 1) {
+            showQuestion(currentQuestion - 1);
+        }
+    }
+    
+    function goToQuestion(num) {
+        showQuestion(num);
+    }
+    
+    // Select Option
+    function selectOption(element, questionNum, optionId) {
+        const container = element.parentElement;
+        container.querySelectorAll('.option-item').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+        element.classList.add('selected');
+        
+        document.getElementById(`answer-${questionNum}`).value = optionId;
+        answers[questionNum] = optionId;
+        
+        const navItems = document.querySelectorAll('.question-nav-question');
+        if (navItems[questionNum - 1]) {
+            navItems[questionNum - 1].classList.add('answered');
+        }
+    }
+    
+    // Submit Quiz
+    document.getElementById('quiz-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        
+        try {
+            const response = await fetch('/quiz/{{ quiz.quiz_id }}/submit', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const result = await response.json();
+            
+            // Show results
+            document.getElementById('result-score').textContent = result.score_percent + '%';
+            document.getElementById('result-details').innerHTML = `
+                <div class="d-flex justify-content-center gap-4">
+                    <div>
+                        <i class="fas fa-check-circle text-success fa-2x"></i>
+                        <div class="fw-bold">${result.correct_count}</div>
+                        <small class="text-muted">صحيح</small>
+                    </div>
+                    <div>
+                        <i class="fas fa-times-circle text-danger fa-2x"></i>
+                        <div class="fw-bold">${result.total_questions - result.correct_count}</div>
+                        <small class="text-muted">خطأ</small>
+                    </div>
+                </div>
+            `;
+            
+            const messageEl = document.getElementById('result-message');
+            if (result.score_percent >= 80) {
+                messageEl.className = 'alert alert-success';
+                messageEl.innerHTML = '<i class="fas fa-star me-2"></i>ممتاز! أداء رائع';
+            } else if (result.score_percent >= 60) {
+                messageEl.className = 'alert alert-info';
+                messageEl.innerHTML = '<i class="fas fa-thumbs-up me-2"></i>جيد! استمر في التحسن';
+            } else {
+                messageEl.className = 'alert alert-warning';
+                messageEl.innerHTML = '<i class="fas fa-book-reader me-2"></i>تحتاج لمزيد من المراجعة';
+            }
+            
+            new bootstrap.Modal(document.getElementById('resultsModal')).show();
+            
+        } catch (error) {
+            alert('حدث خطأ أثناء التصحيح. يرجى المحاولة مرة أخرى.');
+        }
+    });
+</script>
+{% endblock %}

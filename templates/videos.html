@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}الفيديوهات التعليمية - SmartEducation.sbs{% endblock %}
+
+{% block hero %}
+<div class="hero-section videos">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-3">
+            <i class="fas fa-play-circle me-3"></i>
+            الفيديوهات التعليمية
+        </h1>
+        <p class="lead mb-0">
+            شرح الدروس من أفضل المدرسين على يوتيوب
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+{% if error %}
+<div class="alert alert-warning text-center">
+    <i class="fas fa-exclamation-triangle me-2"></i>
+    {{ error }}
+</div>
+{% endif %}
+
+<!-- Filter Tabs -->
+<ul class="nav nav-tabs nav-tabs-custom mb-4" id="videoTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="by-grade-tab" data-bs-toggle="tab" data-bs-target="#by-grade" type="button">
+            <i class="fas fa-layer-group me-1"></i> حسب الصف
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="by-trainer-tab" data-bs-toggle="tab" data-bs-target="#by-trainer" type="button">
+            <i class="fas fa-user-tie me-1"></i> حسب المدرس
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="videoTabsContent">
+    <!-- By Grade Tab -->
+    <div class="tab-pane fade show active" id="by-grade" role="tabpanel">
+        {% for grade_key, grade_info in grades.items() %}
+        <div class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">
+                    <span class="grade-badge {{ grade_key }}">{{ grade_info.name }}</span>
+                </h4>
+                <a href="/videos/grade/{{ grade_key }}" class="btn btn-outline-danger btn-sm">
+                    عرض الكل <i class="fas fa-arrow-left ms-1"></i>
+                </a>
+            </div>
+            
+            {% for subject_key, subject_info in grade_info.subjects.items() %}
+            <div class="mb-4">
+                <h5 class="text-muted mb-3">
+                    <i class="fas {{ subject_icons.get(subject_key, 'fa-book') }} me-2"></i>
+                    {{ subject_info.name }}
+                </h5>
+                <div class="row">
+                    {% for video in subject_info.videos[:4] %}
+                    <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                        <a href="/video/{{ video.video_id }}" class="text-decoration-none">
+                            <div class="video-card">
+                                <div class="video-thumbnail">
+                                    {% if video.thumbnail_url %}
+                                    <img src="{{ video.thumbnail_url }}" alt="{{ video.title }}">
+                                    {% else %}
+                                    <img src="https://via.placeholder.com/320x180?text=Video" alt="{{ video.title }}">
+                                    {% endif %}
+                                    <i class="fas fa-play-circle play-icon"></i>
+                                    {% if video.duration_formatted %}
+                                    <span class="video-duration">{{ video.duration_formatted }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="p-3">
+                                    <h6 class="mb-1 text-truncate" title="{{ video.title }}">{{ video.title }}</h6>
+                                    <small class="text-muted">
+                                        {% if video.trainer_name %}
+                                        <i class="fas fa-user me-1"></i> {{ video.trainer_name }}
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                {% if subject_info.videos|length > 4 %}
+                <div class="text-center">
+                    <a href="/videos/subject/{{ subject_key }}" class="btn btn-link btn-sm">
+                        عرض {{ subject_info.videos|length - 4 }} فيديو آخر
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-video fa-4x text-muted mb-3"></i>
+            <p class="text-muted">لا توجد فيديوهات متاحة حالياً</p>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- By Trainer Tab -->
+    <div class="tab-pane fade" id="by-trainer" role="tabpanel">
+        <div class="row">
+            {% for trainer in trainers %}
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <a href="/trainer/{{ trainer.trainer_id }}" class="text-decoration-none">
+                    <div class="trainer-card">
+                        <div class="trainer-avatar">
+                            {% if trainer.channel_thumbnail %}
+                            <img src="{{ trainer.channel_thumbnail }}" alt="{{ trainer.name }}" 
+                                 style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                            {% else %}
+                            <i class="fas fa-user"></i>
+                            {% endif %}
+                        </div>
+                        <h5 class="mb-1 text-dark">{{ trainer.name }}</h5>
+                        {% if trainer.specialization %}
+                        <p class="text-muted small mb-2">{{ trainer.specialization }}</p>
+                        {% endif %}
+                        <div class="d-flex justify-content-center gap-3 text-muted small">
+                            <span>
+                                <i class="fas fa-video me-1"></i>
+                                {{ trainer.video_count or 0 }}
+                            </span>
+                            {% if trainer.rating > 0 %}
+                            <span>
+                                <i class="fas fa-star text-warning me-1"></i>
+                                {{ "%.1f"|format(trainer.rating) }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% else %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                <p class="text-muted">لا يوجد مدرسين مسجلين حالياً</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links to Grades -->
+<div class="mt-5 pt-4 border-top">
+    <h5 class="mb-3">تصفح حسب الصف:</h5>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/videos/grade/grade-10" class="btn btn-outline-success">
+            <i class="fas fa-layer-group me-1"></i> الصف الأول الثانوي
+        </a>
+        <a href="/videos/grade/grade-11" class="btn btn-outline-warning">
+            <i class="fas fa-layer-group me-1"></i> الصف الثاني الثانوي
+        </a>
+        <a href="/videos/grade/grade-12" class="btn btn-outline-danger">
+            <i class="fas fa-layer-group me-1"></i> الصف الثالث الثانوي
+        </a>
+    </div>
+</div>
+{% endblock %}
