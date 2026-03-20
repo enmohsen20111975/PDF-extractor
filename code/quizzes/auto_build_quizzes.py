@@ -43,7 +43,7 @@ import ssl
 ssl._create_default_https_context = ssl._create_unverified_context
 
 # Add parent directory to path
-sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from database.connection import QuizzesDatabase
 

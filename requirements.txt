@@ -1,0 +1,8 @@
+# SmartEducation Course Builder - Requirements
+# ============================================
+# Core Requirements
+# ============================================
+pip install flask flask-cors pymupdf pillow sentence-transformers
+
+# for GPU support (optional):
+CMAKE_ARGS="-DGGPU_CUDA=on" pip install llama-cpp-python

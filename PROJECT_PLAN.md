@@ -1,6 +1,7 @@
 # SmartEducation.sbs - Project Plan
 ## منصة التعليم الذكية للمرحلة الثانوية المصرية
 
+
 ---
 
 ## 📋 نظرة عامة على المشروع
@@ -138,6 +139,101 @@ CREATE TABLE options (
 ```
 
 ### 3. قاعدة بيانات الفيديوهات (videos.db)
+
+---
+
+## 🤖 GLM-5 AI Course Structuring (structured_courses.db)
+
+### نظرة عامة:
+استخدام GLM-5 من Zhipu AI لتنظيم محتوى الكتب تلقائياً إلى كورسات تعليمية ذكية مع ربط الاختبارات والفيديوهات.
+
+### الجداول:
+
+| الجدول | الوصف |
+|--------|-------|
+| `structured_courses` | الكورسات المنتظمة |
+| `chapters` | الفصول |
+| `structured_lessons` | الدروس مع الكلمات المفتاحية |
+
+#### هيكل الجداول:
+
+```sql
+-- جدول الكورسات المنتظمة
+CREATE TABLE structured_courses (
+    course_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    book_id INTEGER,
+    subject_name TEXT NOT NULL,
+    grade TEXT,
+    language TEXT DEFAULT 'ar',
+    title TEXT,
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- جدول الفصول
+CREATE TABLE chapters (
+    chapter_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    course_id INTEGER,
+    chapter_number INTEGER,
+    chapter_name TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (course_id) REFERENCES structured_courses(course_id) ON DELETE CASCADE
+);
+
+-- جدول الدروس المنتظمة
+CREATE TABLE structured_lessons (
+    lesson_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    chapter_id INTEGER,
+    lesson_number INTEGER,
+    lesson_name TEXT NOT NULL,
+    main_articles TEXT,           -- JSON array of {title, summary}
+    quiz_keywords TEXT,           -- Comma-separated keywords
+    video_keywords TEXT,          -- Comma-separated keywords
+    original_lesson_id INTEGER,   -- Link to original lessons table
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (chapter_id) REFERENCES chapters(chapter_id) ON DELETE CASCADE
+);
+```
+
+### إعدادات GLM-5 API:
+
+```bash
+# في ملف .env
+GLM5_API_KEY=sk-xxxxxxxxxxxxxxxx
+GLM5_BASE_URL=https://open.bigmodel.cn/api/paas/v4/
+GLM5_MODEL=glm-5
+```
+
+### طريقة الاستخدام:
+
+```bash
+# تشغيل على جميع الكتب
+python code/structure_courses.py
+
+# تشغيل على أول 5 كتب فقط
+python code/structure_courses.py --limit 5
+
+# تشغيل على كتاب محدد
+python code/structure_courses.py --book-id 1
+
+# اختبار سريع
+python code/structure_courses.py --test
+
+# عرض الإحصائيات
+python code/structure_courses.py --stats
+```
+
+### مميزات الـ AI Structuring:
+- ✅ تنظيم المحتوى تلقائياً (Chapters → Lessons → Main Articles)
+- ✅ استخراج الكلمات المفتاحية للربط مع quizzes
+- ✅ استخراج الكلمات المفتاحية للربط مع videos
+- ✅ لا يضيف امتحانات نهائية أو index
+- ✅ يدعم الكتب الكبيرة (chunking تلقائي)
+
+---
+
+### 4. قاعدة بيانات الفيديوهات (videos.db)
 
 #### الجداول:
 | الجدول | الوصف |
@@ -495,7 +591,14 @@ http://localhost:5000
 - [ ] إضافة لوحة تحكم للمدرسين
 - [ ] إضافة نظام تتبع التقدم
 
-### 4. تحسينات الأداء:
+### 4. GLM-5 AI Course Structuring:
+- [x] إنشاء structure_courses.py script
+- [x] إضافة structured_courses.db قاعدة البيانات
+- [x] ربط الكورسات مع quizzes و videos
+- [ ] تشغيل على جميع الكتب
+- [ ] مراجعة جودة المحتوى المنتج
+
+### 5. تحسينات الأداء:
 - [ ] فهرسة قاعدة البيانات للبحث السريع
 - [ ] ضغط الصور
 - [ ] التخزين المؤقت (Caching)
@@ -529,6 +632,8 @@ http://localhost:5000
 | Bootstrap | 5.3.2 | واجهة المستخدم |
 | Jinja2 | 3.1.6 | القوالب |
 | YouTube Data API | v3 | استخراج الفيديوهات التعليمية |
+| GLM-5 (Zhipu AI) | Latest | AI Course Structuring |
+| OpenAI Python | Latest | GLM-5 API Client |
 
 ---
 

@@ -35,7 +35,8 @@ if sys.platform == 'win32':
     sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
 # Add parent directory to path
-sys.path.insert(0, os.path.dirname(__file__))
+# Add parent directory to path
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from database.connection import QuizzesDatabase
 from database.pdf_import import import_from_pdf
